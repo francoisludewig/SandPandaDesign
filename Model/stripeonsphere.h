@@ -17,9 +17,9 @@ private:
     void computeVertex();
 
     int precision;
-    std::vector<std::tuple<double, double, double>> vertexA;
-    std::vector<std::tuple<double, double, double>> vertexB;
-    std::vector<std::tuple<double, double, double>> vertex;
+    std::vector<std::tuple<double, double, double>> vertexA{};
+    std::vector<std::tuple<double, double, double>> vertexB{};
+    std::vector<std::tuple<double, double, double>> vertex{};
 };
 
 #endif // STRIPEONSPHERE_H

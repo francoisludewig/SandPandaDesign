@@ -2,8 +2,9 @@
 #define CONTAINERREPOSITORY_H
 
 #include <string>
-#include<vector>
-#include<memory>
+#include <vector>
+#include <memory>
+#include <iostream>
 #define _CRT_SECURE_NO_DEPRECATE
 #include "Model/plan.h"
 #include "Model/disk.h"
@@ -13,7 +14,7 @@
 #include "Model/lattice.h"
 #include "Model/setup.h"
 #include "Model/linkedcells.h"
-
+#include "Model/importedgranule.h"
 #include "jsonserializer.h"
 
 class ContainerRepository
@@ -48,6 +49,10 @@ public:
     int GetIndexOfCuboid(std::shared_ptr<Cuboid> cuboid);
 
     void Export(std::string directory);
+    bool ImportStartStop(std::string directory);
+    void ExportStartStop(std::string directory);
+
+    bool isImportMode() const { return importMode; }
 
     double ComputeZoom();
 
@@ -75,6 +80,46 @@ private:
     void exportContainer(std::string &directory);
     void exportGrain(std::string &directory);
 
+    bool importStartStopContainer(std::string &directory);
+    bool importStartStopData(std::string &directory);
+    bool importStartStopGrain(std::string &directory) {
+        char filename[1024];
+        sprintf(filename, "%s/grain.txt", directory.c_str());
+        FILE *ft = fopen(filename, "r");
+        if (!ft) {
+            std::cout << "No grain.txt found (optional)" << std::endl;
+            return false;
+        }
+
+        int Nsph;
+
+        std::shared_ptr<Lattice> importedLattice = this->AddLattice();
+
+
+        fscanf(ft, "%d", &Nsph);
+        std::cout << "Import " << Nsph << " grains from Start_stop" << std::endl;
+
+        for (int i = 0; i < Nsph; i++) {
+            Granule grain{};
+            grain.readStartStopFromFile(ft);
+            importedLattice->gr.push_back(grain);
+            //importedGranules.push_back(grain);
+        }
+        importedLattice->N = importedLattice->gr.size();
+        importedLattice->autoPosition = false;
+        fclose(ft);
+
+        return true;
+    }
+    bool importStartStopBodies(std::string &directory);
+    bool importStartStopHollowBall(std::string &directory);
+
+    void exportStartStopContainer(std::string &directory);
+    void exportStartStopData(std::string &directory);
+    void exportStartStopGrain(std::string &directory);
+    void exportStartStopBodies(std::string &directory);
+    void exportStartStopHollowBall(std::string &directory);
+
     std::vector< std::shared_ptr<Plan> > plans {};
     std::vector< std::shared_ptr<Disk> > disks {};
     std::vector< std::shared_ptr<Cone> > cones {};
@@ -83,6 +128,12 @@ private:
     std::vector< std::shared_ptr<Lattice> > lattices {};
     std::shared_ptr<Setup> setup;
     std::shared_ptr<LinkedCells> linkedCells;
+
+    bool importMode = false;
+    std::vector<ImportedGranule> importedGranules {};
+    std::vector<ImportedBody> importedBodies {};
+    std::vector<ImportedHollowBall> importedHollowBalls {};
+
     friend Json::Value JsonSerializer::DesignToJsonValue();
     friend void JsonSerializer::DesignFromJsonValue(std::string jsonAsString);
 };

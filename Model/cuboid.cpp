@@ -196,14 +196,16 @@ void Cuboid::updatePlans() {
 
 void Cuboid::Zone(double time) {
     double xe,ye,ze;
-    p1->Zone(time);
-    p2->Zone(time);
-    xmax = -10000;
     ymax = -10000;
     zmax = -10000;
     xmin = 10000;
     ymin = 10000;
     zmin = 10000;
+    p1->Zone(time);
+    p2->Zone(time);
+    p3->Zone(time);
+    p4->Zone(time);
+    xmax = -10000;
     xe = p1->xmin;
     ye = p1->ymin;
     ze = p1->zmin;
@@ -241,6 +243,46 @@ void Cuboid::Zone(double time) {
     if(xmin > xe)xmin = xe;
     if(ymin > ye)ymin = ye;
     if(zmin > ze)zmin = ze;
+
+    xe = p3->xmin;
+    ye = p3->ymin;
+    ze = p3->zmin;
+    if(xmax < xe)xmax = xe;
+    if(ymax < ye)ymax = ye;
+    if(zmax < ze)zmax = ze;
+    if(xmin > xe)xmin = xe;
+    if(ymin > ye)ymin = ye;
+    if(zmin > ze)zmin = ze;
+    xe = p3->xmax;
+    ye = p3->ymax;
+    ze = p3->zmax;
+    if(xmax < xe)xmax = xe;
+    if(ymax < ye)ymax = ye;
+    if(zmax < ze)zmax = ze;
+    if(xmin > xe)xmin = xe;
+    if(ymin > ye)ymin = ye;
+    if(zmin > ze)zmin = ze;
+
+    xe = p4->xmin;
+    ye = p4->ymin;
+    ze = p4->zmin;
+    if(xmax < xe)xmax = xe;
+    if(ymax < ye)ymax = ye;
+    if(zmax < ze)zmax = ze;
+    if(xmin > xe)xmin = xe;
+    if(ymin > ye)ymin = ye;
+    if(zmin > ze)zmin = ze;
+    xe = p4->xmax;
+    ye = p4->ymax;
+    ze = p4->zmax;
+    if(xmax < xe)xmax = xe;
+    if(ymax < ye)ymax = ye;
+    if(zmax < ze)zmax = ze;
+    if(xmin > xe)xmin = xe;
+    if(ymin > ye)ymin = ye;
+    if(zmin > ze)zmin = ze;
+
+    printf("Zone Cuboid : (%e, %e, %e) -> (%e, %e, %e)\n", xmin, ymin, zmin, xmax, ymax, zmax);
 }
 
 

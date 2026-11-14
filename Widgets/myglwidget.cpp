@@ -13,12 +13,6 @@
 #include "Repository/sphererepository.h"
 
 MyGLWidget::MyGLWidget(QWidget *parent) : QOpenGLWidget(parent) {
-    QSurfaceFormat format;
-    format.setDepthBufferSize(24);
-    format.setStencilBufferSize(8);
-    format.setVersion(3, 2);
-    format.setProfile(QSurfaceFormat::CoreProfile);
-    QSurfaceFormat::setDefaultFormat(format);
     isMouseDragged = false;
     isDoubleClickMouseDragged = false;
     zoom = 1;
@@ -41,6 +35,11 @@ void MyGLWidget::reset()
 void MyGLWidget::initializeGL()
 {
     this->initializeOpenGLFunctions();
+    /*
+    std::cout << "GL_VERSION  : " << glGetString(GL_VERSION)  << std::endl;
+    std::cout << "GL_RENDERER : " << glGetString(GL_RENDERER) << std::endl;
+    qDebug() << "Format :" << format();
+    */
 }
 
 void MyGLWidget::drawCylinder(double r)
@@ -56,7 +55,7 @@ void MyGLWidget::drawCylinder(double r)
         x2 = r*cos(2 * M_PI / lats * (i+1));
         y2 = r*sin(2 * M_PI / lats * (i+1));
         // z
-        glColor3f(1.0f, 0.0f, 0.0f);
+        glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
         glBegin(GL_TRIANGLE_STRIP);
         for(j = 0 ; j < longs ; j++) {
             z1 = -h/2 + h/longs * j;
@@ -75,7 +74,7 @@ void MyGLWidget::drawCylinder(double r)
         glEnd();
 
         // x
-        glColor3f(0.0f, 1.0f, 0.0f);
+        glColor4f(0.0f, 1.0f, 0.0f, 1.0f);
         glBegin(GL_TRIANGLE_STRIP);
         for(j = 0 ; j < longs ; j++) {
             z1 = -h/2 + h/longs * j;
@@ -94,7 +93,7 @@ void MyGLWidget::drawCylinder(double r)
         glEnd();
 
         // y
-        glColor3f(0.0f, 0.0f, 1.0f);
+        glColor4f(0.0f, 0.0f, 1.0f, 1.0f);
         glBegin(GL_TRIANGLE_STRIP);
         for(j = 0 ; j < longs ; j++) {
             z1 = -h/2 + h/longs * j;
@@ -142,7 +141,7 @@ void MyGLWidget::drawBase()
         }
         */
         glPopMatrix();
-        glColor3f(0, 0, 1);
+        glColor4f(0, 0, 1, 1);
         glPushMatrix();
         glRotatef(180,1.0,0.0,0.0);
         gluCylinder(quad, rc/zoom/zoom0, rc/zoom/zoom0, 0.75/zoom/zoom0, N, N);
@@ -161,7 +160,7 @@ void MyGLWidget::drawBase()
         */
         glPopMatrix();
 
-        glColor3f(0, 1, 0);
+        glColor4f(0, 1, 0, 1);
         glPushMatrix();
         glRotatef(90,0.0,1.0,0.0);
         gluCylinder(quad, rc/zoom/zoom0, rc/zoom/zoom0, 0.75/zoom/zoom0, N, N);
@@ -180,7 +179,7 @@ void MyGLWidget::drawBase()
         */
         glPopMatrix();
 
-        glColor3f(1, 1, 1);
+        glColor4f(1, 1, 1, 1);
         GLUquadric *glQ = gluNewQuadric();
         gluQuadricOrientation(glQ, GLU_OUTSIDE);
         gluSphere(glQ, rf/zoom/zoom0,20,10);
@@ -202,6 +201,7 @@ void MyGLWidget::paintGL()
     std::cout << "angley : " << angley << std::endl;
     std::cout << "posX : " << posX << std::endl;
     std::cout << "posY : " << posY << std::endl;
+    /*
     GLfloat lightPosition[4] = {1 , 5 , -5, 1};
     glClearColor(1, 1, 1, 1);
     glClear(GL_COLOR_BUFFER_BIT |
@@ -219,7 +219,7 @@ void MyGLWidget::paintGL()
     glScalef(zoom*zoom0,zoom*zoom0,zoom*zoom0);
 
 
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     drawBase();
@@ -230,6 +230,33 @@ void MyGLWidget::paintGL()
     }
 
     glFinish();
+*/
+    GLfloat lightPosition[4] = {1, 5, -5, 1};
+
+    // Un seul clear, avec écriture de l'alpha autorisée
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // À partir d'ici, l'alpha reste à 1 quoi qu'on dessine
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
+
+    glEnable(GL_NORMALIZE);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+    glTranslated(posX, -posY, 0);
+    glRotatef(-angley, 1.0, 0.0, 0.0);
+    glRotatef(-anglex, 0.0, 1.0, 0.0);
+    computeDefaultZoom();
+    glScalef(zoom*zoom0, zoom*zoom0, zoom*zoom0);
+
+    drawBase();
+    SphereRepository::getInstance().Draw();
+    if (drawContainer)
+        ContainerRepository::getInstance().Draw(isLineContainer);
+
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 }
 
 
@@ -343,7 +370,7 @@ void MyGLWidget::prepare()
     GLfloat mat_specular[4] = { (GLfloat)(0.5), (GLfloat)(0.5), (GLfloat)(0.5), (GLfloat)(1.0) };
     GLfloat light_ambient[4] = {(GLfloat)(0.3), (GLfloat)(0.3),(GLfloat)(0.3), (GLfloat)(1.0) };
 
-    glClearColor (0.0, 0.0, 0.0, 0.0);
+    glClearColor (0.0, 0.0, 0.0, 1.0);
     glShadeModel (GL_SMOOTH);
     glEnable(GL_LIGHTING);
     glEnable(GL_DEPTH_TEST);
