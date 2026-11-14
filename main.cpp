@@ -2,10 +2,21 @@
 
 #include <QApplication>
 #include <QStyleFactory>
+#include <QSurfaceFormat>
 
 int main(int argc, char *argv[])
 {
+    QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
+
+    QSurfaceFormat format;
+    format.setRenderableType(QSurfaceFormat::OpenGL);        // pas OpenGL ES
+    format.setProfile(QSurfaceFormat::CompatibilityProfile); // pipeline fixe
+    format.setDepthBufferSize(24);
+    format.setStencilBufferSize(8);
+    QSurfaceFormat::setDefaultFormat(format);
+
     QApplication app(argc, argv);
+    std::setlocale(LC_NUMERIC, "C");
     QApplication::setStyle("fusion");
     QApplication::setStyle(QStyleFactory::create("Fusion"));
     QPalette p;
