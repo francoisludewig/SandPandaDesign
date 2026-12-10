@@ -6,6 +6,8 @@
 #include "granule.h"
 
 #include <vector>
+#include <memory>
+#include <random>
 
 class Lattice
 {
@@ -42,6 +44,17 @@ public:
     std::shared_ptr<Cone> cyde;
     int Nbte,Nco;
     bool autoPosition = true;
+
+private:
+    double coneRadiusAt(double zl) const;                 // rayon intérieur du cône à la hauteur zl
+    double coneCenterRadius(double zl, double rho) const; // rayon max du centre d'une sphère de rayon rho
+    void toGlobal(Granule &g, double xl, double yl, double zl) const;
+    void positionLatticeBox(double rho);
+    void positionLatticeCone(double rho);
+    void positionRandom(double dila);
+    bool drawCenter(double r, double &xl, double &yl, double &zl);
+    double uniform() { return std::uniform_real_distribution<double>(0.0, 1.0)(rng); }
+    std::mt19937 rng{std::random_device{}()};
 };
 
 #endif // LATTICE_H
