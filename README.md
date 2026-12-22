@@ -1,109 +1,110 @@
 # SandPandaDesign
 
-**SandPandaDesign** est l'interface graphique qui prépare les simulations
-[SandPanda](https://github.com/francoisludewig/SandPanda). On y construit le container (plans, disques,
-cônes, boîtes, coudes), on y place les grains et on y règle les paramètres physiques et temporels.
-Une vue 3D montre le résultat. Le logiciel écrit ensuite le dossier `Export/` que SandPanda lit au
-démarrage.
+*[Version française](README.fr.md)*
 
-> SandPandaDesign fait partie d'une suite de cinq logiciels (voir [L'écosystème SandPanda](#lécosystème-sandpanda)).
-> Les détails techniques sont dans l'annexe [docs/TECHNIQUE.md](docs/TECHNIQUE.md).
+**SandPandaDesign** is the graphical interface used to prepare
+[SandPanda](https://github.com/francoisludewig/SandPanda) simulations. It builds the container (planes,
+disks, cones, boxes, elbows), places the grains and sets the physical and time parameters. A 3D view
+shows the result. The program then writes the `Export/` directory that SandPanda reads at start-up.
 
-## Fonctionnalités
+> SandPandaDesign is part of a suite of five programs (see [The SandPanda ecosystem](#the-sandpanda-ecosystem)).
+> Technical details are in the appendix [docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+## Features
 
 **Container**
-- Plans, disques, cônes et cylindres (côté intérieur ou extérieur), coudes.
-- Boîtes (*cuboids*) formées de plans, avec fond et couvercle optionnels et faces périodiques.
-- Mouvement de chaque paroi : vitesses de translation et de rotation de la forme A0 + A1 sin(ωt + φ),
-  par exemple pour les secousses.
+- Planes, disks, cones and cylinders (inner or outer side), elbows.
+- Boxes (*cuboids*) made of planes, with an optional bottom and lid.
+- Motion of each wall: translational and rotational velocities of the form A0 + A1 sin(ωt + φ), for
+  example for taps.
 
 **Grains**
-- Ensembles de sphères liés à une boîte ou à un cône, avec nombre de grains et masse volumique.
-- Rayons fixes, répartis uniformément entre deux valeurs, ou suivant une loi normale tronquée.
-- Placement sur un réseau régulier ou aléatoire, sans chevauchement.
-- Vitesses initiales aléatoires de translation et de rotation.
+- Sets of spheres linked to a box or a cone, with a number of grains and a density.
+- Fixed radii, uniformly distributed between two values, or following a truncated normal law.
+- Placement on a regular lattice or at random, without overlap.
+- Random initial translational and rotational velocities.
 
-**Paramètres**
-- Modèle de contact : raideur, restitution, frottement statique et dynamique, modèle tangentiel
-  statique ou dynamique.
-- Gravité : direction, intensité, et rotation éventuelle de sa direction au cours du temps.
-- Temps : début, durée, intervalle entre les enregistrements. Le pas de temps est calculé à partir de
-  la masse du plus petit grain, de la raideur et de la restitution.
-- Cellules liées (recherche des voisins) calculées automatiquement à partir du container et des grains.
+**Parameters**
+- Contact model: stiffness, restitution, static and dynamic friction, static or dynamic tangential
+  model.
+- Gravity: direction, magnitude, and optional rotation of its direction over time.
+- Time: start, duration, interval between records. The time step is computed from the mass of the
+  smallest grain, the stiffness and the restitution.
+- Linked cells (neighbour search) computed automatically from the container and the grains.
 
-**Projet et échanges**
-- Sauvegarde et rechargement d'un projet (JSON).
-- **Export** du dossier `Export/` pour SandPanda.
-- **Import d'une simulation terminée** (`Start_stop/`) : on récupère l'état final des grains, on modifie
-  le container ou les paramètres, puis on exporte un nouveau point de départ. On peut ainsi enchaîner
-  un dépôt puis une série de secousses.
-- Vue 3D : container plein, en fil de fer ou masqué, et aperçu du mouvement des parois.
+**Project and exchange**
+- Saving and reloading a project (JSON).
+- **Export** of the `Export/` directory for SandPanda.
+- **Import of a finished simulation** (`Start_stop/`): the final state of the grains is loaded, the
+  container or the parameters can be modified, then a new starting point is exported. A deposition can
+  thus be followed by a series of taps.
+- 3D view: container solid, as a wireframe or hidden, and preview of the wall motion.
 
-## Compilation
+## Building
 
-Prérequis :
-- Qt 6 (modules `widgets`, `openglwidgets`) avec `qmake` ;
-- OpenGL, GLU, GLUT ;
+Requirements:
+- Qt 6 (modules `widgets`, `openglwidgets`) with `qmake`;
+- OpenGL, GLU, GLUT;
 - jsoncpp.
 
-Le logiciel fonctionne sous X11 et Wayland. Exemple sous Ubuntu :
+The program runs under X11 and Wayland. Example on Ubuntu:
 
 ```bash
 sudo apt install qt6-base-dev libgl-dev libglu1-mesa-dev freeglut3-dev libjsoncpp-dev
 git clone https://github.com/francoisludewig/SandPandaDesign.git
 cd SandPandaDesign
-git checkout master        # le code est sur la branche master
+git checkout master        # the code is on the master branch
 mkdir build && cd build
 qmake ../SandPandaDesign.pro
 make -j
-make install               # dans ~/.local : exécutable, lanceur .desktop et icône
+make install               # into ~/.local: executable, .desktop launcher and icon
 ```
 
-Pour une installation pour tous les utilisateurs : `qmake PREFIX=/usr/local ../SandPandaDesign.pro`
-puis `sudo make install`.
+For a system-wide installation: `qmake PREFIX=/usr/local ../SandPandaDesign.pro` then
+`sudo make install`.
 
-## Utilisation
+## Usage
 
-1. **Containers** : ajouter les parois et régler leurs dimensions, positions et mouvements.
-2. **Particle** : ajouter un ensemble de grains, le lier à une boîte ou à un cône, choisir le nombre,
-   les rayons, la masse volumique et le placement.
-3. **Setup** : régler le contact, la gravité et le temps (**Compute Timestep** propose un pas de temps).
-4. **Save - Load - Export** :
-   - **Save** et **Load** pour le projet ;
-   - **Export** pour écrire `Export/` dans le dossier de la simulation ;
-   - **Import Start_stop** et **Export Start_stop** pour repartir d'une simulation terminée.
-5. Lancer la simulation : `SandPanda -d dossier_de_la_simulation/`.
+1. **Containers**: add the walls and set their dimensions, positions and motions.
+2. **Particle**: add a set of grains, link it to a box or a cone, choose the number, the radii, the
+   density and the placement.
+3. **Setup**: set the contact model, gravity and time (**Compute Timestep** suggests a time step).
+4. **Save - Load - Export**:
+   - **Save** and **Load** for the project;
+   - **Export** to write `Export/` into the simulation directory;
+   - **Import Start_stop** and **Export Start_stop** to start again from a finished simulation.
+5. Run the simulation: `SandPanda -d simulation_directory/`.
 
-## L'écosystème SandPanda
+## The SandPanda ecosystem
 
 ```mermaid
 flowchart LR
-    D["SandPandaDesign<br/>conception du dispositif"] -->|"Export/"| S["SandPanda<br/>simulation DEM"]
-    Q["SandPandaScheduler<br/>file d'attente"] -->|lance| S
+    D["SandPandaDesign<br/>setup design"] -->|"Export/"| S["SandPanda<br/>DEM simulation"]
+    Q["SandPandaScheduler<br/>job queue"] -->|starts| S
     S -->|"Out/"| V["SandPandaViewer<br/>visualisation"]
-    S -->|"Out/"| A["SandPandaAnalytics<br/>post-traitement"]
+    S -->|"Out/"| A["SandPandaAnalytics<br/>post-processing"]
     S -->|"Start_stop/"| D
 ```
 
-| Logiciel | Rôle |
+| Program | Role |
 |---|---|
-| **SandPandaDesign** | Interface graphique : construction du container, des grains et choix des paramètres |
-| [SandPanda](https://github.com/francoisludewig/SandPanda) | Moteur de simulation DEM |
-| [SandPandaScheduler](https://github.com/francoisludewig/SandPandaScheduler) | File d'attente de simulations sur un serveur de calcul |
-| [SandPandaViewer](https://github.com/francoisludewig/SandPandaViewer) | Visualisation 3D, export d'images et de vidéos |
-| [SandPandaAnalytics](https://github.com/francoisludewig/SandPandaAnalytics) | Post-traitement : compacité, énergie, convection |
+| **SandPandaDesign** | Graphical interface: builds the container and the grains, sets the parameters |
+| [SandPanda](https://github.com/francoisludewig/SandPanda) | DEM simulation engine |
+| [SandPandaScheduler](https://github.com/francoisludewig/SandPandaScheduler) | Job queue for simulations on a compute server |
+| [SandPandaViewer](https://github.com/francoisludewig/SandPandaViewer) | 3D visualisation, image and video export |
+| [SandPandaAnalytics](https://github.com/francoisludewig/SandPandaAnalytics) | Post-processing: packing fraction, energy, convection |
 
-## Développements en cours
+## Work in progress
 
-- Placement des grains dans un cône ou un cylindre : réseau qui suit le rayon à chaque hauteur, et
-  tirage aléatoire uniforme dans tout le volume disponible —
+- Placement of grains in a cone or a cylinder: a lattice that follows the radius at each height, and
+  random placement that is uniform over the whole available volume —
   [PR #2](https://github.com/francoisludewig/SandPandaDesign/pull/2).
 
-## Auteur
+## Author
 
 François Ludewig.
 
 ## Licence
 
-Aucune licence n'est encore définie pour ce dépôt. En l'absence de licence, le code peut être consulté,
-mais tous les droits restent réservés à l'auteur.
+No licence has been chosen for this repository yet. Without a licence, the code can be read, but all
+rights remain reserved by the author.

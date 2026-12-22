@@ -1,7 +1,9 @@
 # SandPandaDesign — annexe technique
 
+*[English version](TECHNICAL.md)*
+
 Ce document décrit l'architecture de SandPandaDesign, les fichiers qu'il lit et écrit, et les calculs
-qu'il effectue (branche `master`). Pour une présentation générale, voir le [README](../README.md).
+qu'il effectue (branche `master`). Pour une présentation générale, voir le [README](../README.fr.md).
 
 ## Architecture
 
@@ -35,14 +37,14 @@ grains, réglages et cellules liées.
 |---|---|
 | **Save / Load** | un fichier JSON : parois, ensembles de grains, réglages |
 | **Export** | `data.txt`, `container.txt`, `grain.txt` dans le dossier choisi (le dossier `Export/` de la simulation) |
-| **Import Start_stop** | lit `Start_stop/` d'une simulation : `container.txt`, `data.txt`, `grain.txt`, et s'ils existent `particle.txt`, `hollowBall.txt` |
+| **Import Start_stop** | lit `Start_stop/` d'une simulation : `container.txt`, `data.txt`, `grain.txt` |
 | **Export Start_stop** | réécrit un dossier complet à partir de l'état importé et modifié |
 
 Le format des fichiers `Export/` est décrit dans
 [l'annexe technique de SandPanda](https://github.com/francoisludewig/SandPanda/blob/master/docs/TECHNIQUE.md).
 
 > **Attention** : SandPanda exige aussi `particleSpecies.txt`, `particle.txt` et `hollowBall.txt`, que
-> l'export n'écrit pas. Sans body ni sphère creuse, il suffit de les créer avec `0` comme contenu :
+> l'export n'écrit pas. Il suffit de les créer avec `0` comme contenu :
 > `for f in particleSpecies particle hollowBall; do echo 0 > Export/$f.txt; done`
 
 ## Calculs
